@@ -1,0 +1,6 @@
+{
+  "name": "Sistema Operacional AM Projetos",
+  "description": "Sistema Operacional Inteligente com painel estilo Microsoft Planner, controle de tarefas em tempo real, delegação de responsáveis e persistência de dados no Firebase.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
