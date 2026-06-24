@@ -19,6 +19,27 @@ export default function App() {
   const [dbError, setDbError] = useState<string | null>(null);
   const [retryTrigger, setRetryTrigger] = useState(0);
 
+  // Theme State
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    return (localStorage.getItem('app-theme') as 'light' | 'dark') || 'dark';
+  });
+
+  // Apply theme class to document element
+  useEffect(() => {
+    if (theme === 'light') {
+      document.documentElement.classList.add('light');
+      document.documentElement.classList.remove('dark');
+    } else {
+      document.documentElement.classList.add('dark');
+      document.documentElement.classList.remove('light');
+    }
+    localStorage.setItem('app-theme', theme);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme(prev => prev === 'light' ? 'dark' : 'light');
+  };
+
   // Firestore real-time data states
   const [buckets, setBuckets] = useState<PlannerBucket[]>([]);
   const [tasks, setTasks] = useState<PlannerTask[]>([]);
@@ -122,7 +143,7 @@ export default function App() {
 
   // Not Logged In screen
   if (!user) {
-    return <LoginScreen />;
+    return <LoginScreen theme={theme} toggleTheme={toggleTheme} />;
   }
 
   // Database Connection Error view
@@ -195,5 +216,5 @@ export default function App() {
   }
 
   // Active Planner board dashboard
-  return <PlannerBoard buckets={buckets} tasks={tasks} users={users} />;
+  return <PlannerBoard buckets={buckets} tasks={tasks} users={users} theme={theme} toggleTheme={toggleTheme} />;
 }

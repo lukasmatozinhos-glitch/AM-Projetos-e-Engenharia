@@ -8,7 +8,8 @@ import { compressImage } from '../lib/image';
 import { 
   Plus, LogOut, LayoutGrid, BarChart2, Users, Calendar, 
   CheckCircle, Clock, AlertTriangle, AlertCircle, MessageSquare, ChevronRight, 
-  ChevronLeft, ArrowRightLeft, Sparkles, Filter, Trash2, Edit2, Check, Upload
+  ChevronLeft, ArrowRightLeft, Sparkles, Filter, Trash2, Edit2, Check, Upload,
+  Sun, Moon
 } from 'lucide-react';
 import { 
   ResponsiveContainer, PieChart, Pie, Cell, 
@@ -19,6 +20,8 @@ interface PlannerBoardProps {
   buckets: PlannerBucket[];
   tasks: PlannerTask[];
   users: UserProfile[];
+  theme: 'light' | 'dark';
+  toggleTheme: () => void;
 }
 
 const COLORS = ['#f59e0b', '#10b981', '#eab308', '#ef4444', '#8b5cf6', '#06b6d4'];
@@ -34,7 +37,7 @@ const PRESETS_AVATARS_CREATION = [
   'https://api.dicebear.com/7.x/avataaars/svg?seed=Hugo'
 ];
 
-export function PlannerBoard({ buckets, tasks, users }: PlannerBoardProps) {
+export function PlannerBoard({ buckets, tasks, users, theme, toggleTheme }: PlannerBoardProps) {
   const [activeTab, setActiveTab] = useState<'board' | 'charts' | 'members'>('board');
   const [selectedTask, setSelectedTask] = useState<PlannerTask | null>(null);
   
@@ -286,6 +289,14 @@ export function PlannerBoard({ buckets, tasks, users }: PlannerBoardProps) {
               </div>
             </div>
           )}
+
+          <button
+            onClick={toggleTheme}
+            className="flex items-center justify-center bg-slate-950 border border-slate-800 hover:bg-slate-900 text-amber-500 hover:text-amber-400 p-1.5 rounded transition-all cursor-pointer"
+            title={theme === 'light' ? 'Ativar Modo Escuro' : 'Ativar Modo Claro'}
+          >
+            {theme === 'light' ? <Moon size={13} /> : <Sun size={13} />}
+          </button>
 
           <button
             onClick={handleLogout}

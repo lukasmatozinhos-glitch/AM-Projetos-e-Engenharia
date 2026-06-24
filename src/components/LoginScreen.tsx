@@ -6,7 +6,7 @@ import {
 } from 'firebase/auth';
 import { auth } from '../lib/firebase';
 import { upsertUserProfile } from '../lib/db';
-import { LogIn, UserPlus, ShieldAlert, Sparkles, User, Briefcase, Eye, EyeOff, Upload } from 'lucide-react';
+import { LogIn, UserPlus, ShieldAlert, Sparkles, User, Briefcase, Eye, EyeOff, Upload, Sun, Moon } from 'lucide-react';
 import { CompanyLogo } from './CompanyLogo';
 import { compressImage } from '../lib/image';
 
@@ -19,7 +19,12 @@ const AVATAR_PRESETS = [
   { id: 'av6', seed: 'Felipe', url: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Felipe' },
 ];
 
-export function LoginScreen() {
+interface LoginScreenProps {
+  theme?: 'light' | 'dark';
+  toggleTheme?: () => void;
+}
+
+export function LoginScreen({ theme, toggleTheme }: LoginScreenProps) {
   const [isSignUp, setIsSignUp] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -197,6 +202,18 @@ export function LoginScreen() {
 
   return (
     <div className="min-h-screen bg-[#07080d] flex flex-col justify-center items-center p-4 relative overflow-hidden">
+      {/* Theme Toggler float */}
+      {toggleTheme && (
+        <button
+          onClick={toggleTheme}
+          type="button"
+          className="absolute top-4 right-4 z-50 p-2.5 rounded-full bg-slate-900 border border-slate-800 text-amber-500 hover:text-amber-400 hover:bg-slate-800 transition-all cursor-pointer shadow-md"
+          title={theme === 'light' ? 'Modo Escuro' : 'Modo Claro'}
+        >
+          {theme === 'light' ? <Moon size={16} /> : <Sun size={16} />}
+        </button>
+      )}
+
       {/* Dynamic Gold/Amber Background Accents */}
       <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] rounded-full bg-amber-950/10 blur-[130px] pointer-events-none" />
       <div className="absolute bottom-[-20%] right-[-10%] w-[50%] h-[50%] rounded-full bg-amber-900/5 blur-[130px] pointer-events-none" />

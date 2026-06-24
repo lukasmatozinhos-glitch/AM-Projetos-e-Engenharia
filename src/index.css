@@ -5,3 +5,207 @@
   --font-sans: "Calibri", "Candara", "Segoe UI", Optima, Arial, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
+
+/* ==========================================
+   LIGHT MODE STYLING OVERRIDES (A.M PROJETOS)
+   ========================================== */
+
+html.light, html.light body {
+  background-color: #faf9f6 !important; /* Elegant warm alabaster / cream */
+  color: #1c1917 !important; /* stone-900, elegant warm charcoal */
+}
+
+/* Global Container backgrounds */
+html.light .min-h-screen {
+  background-color: #faf9f6 !important;
+  color: #1c1917 !important;
+}
+
+/* Header styling */
+html.light header {
+  background-color: #ffffff !important;
+  border-color: #e7e5e4 !important; /* stone-200 */
+}
+html.light header h1 {
+  color: #1c1917 !important;
+}
+html.light header p {
+  color: #57534e !important; /* stone-600 */
+}
+
+/* Form and Card containers */
+html.light .bg-[#0e1017], html.light .bg-slate-900, html.light .login-card {
+  background-color: #ffffff !important;
+  border-color: #d6d3d1 !important; /* stone-300 */
+  box-shadow: 0 10px 25px -5px rgba(28, 25, 22, 0.04), 0 8px 10px -6px rgba(28, 25, 22, 0.04) !important;
+}
+
+/* Inner containers and dark boxes */
+html.light .bg-[#05060a], html.light .bg-slate-950, html.light .bg-[#090b11], html.light .bg-[#07080d] {
+  background-color: #f5f4f0 !important; /* soft warm gallery gray / stone-100 */
+  border-color: #e7e5e4 !important;
+}
+
+/* Ambient glow accents */
+html.light .bg-amber-950\/10,
+html.light .bg-amber-900\/5 {
+  background-color: rgba(217, 119, 6, 0.06) !important;
+}
+
+/* Form labels and headers */
+html.light h2, html.light h3, html.light h4, html.light h5, html.light h6 {
+  color: #1c1917 !important;
+}
+
+html.light p {
+  color: #44403c !important; /* stone-700 */
+}
+
+html.light label {
+  color: #57534e !important; /* stone-600 */
+}
+
+/* Task and item cards */
+html.light .task-card, 
+html.light [class*="bg-gradient-to-br from-slate-900"] {
+  background-color: #ffffff !important;
+  background-image: none !important;
+  border-color: #e7e5e4 !important;
+  box-shadow: 0 4px 12px rgba(28, 25, 22, 0.02) !important;
+}
+
+/* Dynamic borders */
+html.light .border-slate-800,
+html.light .border-slate-800\/80,
+html.light .border-slate-800\/70,
+html.light .border-slate-800\/60,
+html.light .border-slate-850 {
+  border-color: #d6d3d1 !important;
+}
+
+html.light .divide-slate-800 > * + * {
+  border-color: #e7e5e4 !important;
+}
+
+/* Dynamic text colors */
+html.light .text-slate-100 {
+  color: #1c1917 !important;
+}
+
+html.light .text-slate-200 {
+  color: #292524 !important; /* stone-800 */
+}
+
+html.light .text-slate-300 {
+  color: #44403c !important; /* stone-700 */
+}
+
+html.light .text-slate-400 {
+  color: #57534e !important; /* stone-600 */
+}
+
+html.light .text-slate-500 {
+  color: #78716c !important; /* stone-500 */
+}
+
+/* Forms, Inputs, Textareas, and Dropdowns */
+html.light input, html.light select, html.light textarea {
+  background-color: #ffffff !important;
+  color: #1c1917 !important;
+  border-color: #d6d3d1 !important;
+}
+
+html.light input::placeholder, html.light textarea::placeholder {
+  color: #a8a29e !important; /* stone-400 */
+}
+
+html.light option {
+  background-color: #ffffff !important;
+  color: #1c1917 !important;
+}
+
+/* Modal overlay */
+html.light .fixed.inset-0.bg-slate-950\/80,
+html.light .fixed.inset-0.bg-slate-950\/70 {
+  background-color: rgba(28, 25, 22, 0.4) !important;
+  backdrop-filter: blur(4px) !important;
+}
+
+/* Slide-out modal */
+html.light .animate-slideLeft {
+  background-color: #ffffff !important;
+  border-left-color: #d6d3d1 !important;
+}
+
+html.light .animate-slideLeft .bg-slate-950\/40 {
+  background-color: #faf9f6 !important;
+  border-bottom-color: #e7e5e4 !important;
+}
+
+html.light .bg-slate-900\/40 {
+  background-color: #faf9f6 !important;
+  border-color: #e7e5e4 !important;
+}
+
+/* Tab container buttons */
+html.light .bg-[#05060a] button {
+  color: #57534e !important;
+}
+
+/* Amber/Gold Primary Buttons */
+html.light .bg-amber-500 {
+  background-color: #ca8a04 !important; /* deep amber-600 */
+  color: #ffffff !important;
+}
+
+html.light .hover\:bg-amber-600:hover {
+  background-color: #a16207 !important; /* dark amber-700 */
+}
+
+html.light .bg-[#05060a] button.bg-amber-500 {
+  color: #ffffff !important;
+}
+
+/* Button overrides for background hover states */
+html.light .hover\:bg-slate-900:hover {
+  background-color: #e7e5e4 !important;
+}
+
+html.light .hover\:bg-slate-950:hover {
+  background-color: #d6d3d1 !important;
+}
+
+html.light .hover\:text-slate-200:hover {
+  color: #1c1917 !important;
+}
+
+html.light .hover\:border-slate-700:hover {
+  border-color: #78716c !important;
+}
+
+/* Custom badges & Highlights */
+html.light .bg-amber-950\/50,
+html.light .bg-amber-950\/20,
+html.light .bg-amber-950 {
+  background-color: #fef3c7 !important;
+  color: #92400e !important;
+  border-color: #fde68a !important;
+}
+
+html.light .text-amber-400,
+html.light .text-amber-500 {
+  color: #b45309 !important;
+}
+
+html.light .border-amber-500\/30,
+html.light .border-amber-500\/40 {
+  border-color: #fcd34d !important;
+}
+
+/* Charts container adjustments */
+html.light .recharts-default-tooltip {
+  background-color: #ffffff !important;
+  border-color: #d6d3d1 !important;
+  color: #1c1917 !important;
+}
+
