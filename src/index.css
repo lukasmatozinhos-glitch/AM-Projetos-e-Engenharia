@@ -11,13 +11,13 @@
    ========================================== */
 
 html.light, html.light body {
-  background-color: #faf9f6 !important; /* Elegant warm alabaster / cream */
-  color: #1c1917 !important; /* stone-900, elegant warm charcoal */
+  background-color: #faf9f5 !important; /* Premium warm ivory / alabaster */
+  color: #1c1917 !important; /* Elegant dark warm stone charcoal */
 }
 
 /* Global Container backgrounds */
 html.light .min-h-screen {
-  background-color: #faf9f6 !important;
+  background-color: #faf9f5 !important;
   color: #1c1917 !important;
 }
 
@@ -25,6 +25,7 @@ html.light .min-h-screen {
 html.light header {
   background-color: #ffffff !important;
   border-color: #e7e5e4 !important; /* stone-200 */
+  box-shadow: 0 1px 3px rgba(28, 25, 22, 0.02) !important;
 }
 html.light header h1 {
   color: #1c1917 !important;
@@ -33,15 +34,106 @@ html.light header p {
   color: #57534e !important; /* stone-600 */
 }
 
-/* Form and Card containers */
-html.light .bg-[#0e1017], html.light .bg-slate-900, html.light .login-card {
+/* Form and Card containers (Login, forms, modals) */
+html.light .bg-[#0e1017], 
+html.light .bg-slate-900, 
+html.light .login-card {
   background-color: #ffffff !important;
   border-color: #d6d3d1 !important; /* stone-300 */
-  box-shadow: 0 10px 25px -5px rgba(28, 25, 22, 0.04), 0 8px 10px -6px rgba(28, 25, 22, 0.04) !important;
+  box-shadow: 0 10px 25px -5px rgba(28, 25, 22, 0.05), 0 8px 10px -6px rgba(28, 25, 22, 0.05) !important;
+}
+
+/* Column (Bucket) Containers on the Board */
+html.light .flex-col[class*="bg-slate-900"] {
+  background-color: #f2f0ea !important; /* Subtle warm grey for high contrast with white cards */
+  border-color: #e2e0d8 !important; /* Balanced grey-stone border */
+  box-shadow: inset 0 1px 3px rgba(28, 25, 22, 0.03) !important;
+}
+
+/* Task Cards General Style */
+html.light [class*="group border-l-3"] {
+  background-color: #ffffff !important;
+  border-color: #dcdad2 !important; /* Highly visible card borders */
+  box-shadow: 0 2px 5px rgba(28, 25, 22, 0.04) !important;
+}
+
+/* Task card states: Concluído */
+html.light [class*="border-l-emerald-500"] {
+  background-color: #f0fdf4 !important; /* emerald-50 */
+  border-color: #bbf7d0 !important; /* emerald-200 */
+  border-left-color: #10b981 !important; /* emerald-500 */
+}
+html.light [class*="border-l-emerald-500"] h4 {
+  color: #166534 !important; /* deep green-800 for perfect legibility */
+}
+
+/* Task card states: Em Andamento */
+html.light [class*="border-l-amber-500"] {
+  background-color: #fffbeb !important; /* amber-50 */
+  border-color: #fde68a !important; /* amber-200 */
+  border-left-color: #ca8a04 !important; /* amber-600 */
+}
+html.light [class*="border-l-amber-500"] h4 {
+  color: #854d0e !important; /* deep amber-800 */
+}
+
+/* Task card states: Não Iniciado */
+html.light [class*="border-l-slate-600"] {
+  background-color: #ffffff !important;
+  border-color: #d6d3d1 !important; /* stone-300 */
+  border-left-color: #78716c !important; /* stone-500 */
+}
+html.light [class*="border-l-slate-600"] h4 {
+  color: #1c1917 !important; /* stone-900 */
+}
+
+/* Hover effects on Task Cards */
+html.light [class*="group border-l-3"]:hover {
+  border-color: #ca8a04 !important; /* amber-600 */
+  box-shadow: 0 4px 12px rgba(202, 138, 4, 0.1) !important;
+}
+
+/* Label tags inside cards - Beautiful pill styling */
+html.light [class*="text-[8px]"][class*="bg-amber-950/50"],
+html.light [class*="text-[8px]"][class*="bg-amber-950"] {
+  background-color: #fef3c7 !important; /* amber-100 */
+  color: #92400e !important; /* amber-800 */
+  border-color: #fcd34d !important; /* amber-300 */
+}
+html.light [class*="text-[8px]"][class*="bg-emerald-950/50"],
+html.light [class*="text-[8px]"][class*="bg-emerald-950"] {
+  background-color: #d1fae5 !important; /* emerald-100 */
+  color: #065f46 !important; /* emerald-800 */
+  border-color: #6ee7b7 !important; /* emerald-300 */
+}
+html.light [class*="text-[8px]"][class*="bg-rose-950/50"],
+html.light [class*="text-[8px]"][class*="bg-rose-950"] {
+  background-color: #ffe4e6 !important; /* rose-100 */
+  color: #9f1239 !important; /* rose-800 */
+  border-color: #fca5a5 !important; /* rose-300 */
+}
+html.light [class*="text-[8px]"][class*="bg-slate-950"] {
+  background-color: #f5f4f0 !important; /* warm stone */
+  color: #57534e !important;
+  border-color: #e7e5e4 !important;
+}
+
+/* Checklist items and container backgrounds inside Modal details */
+html.light [class*="bg-slate-950/40"],
+html.light [class*="bg-slate-950/30"],
+html.light [class*="bg-slate-950/20"] {
+  background-color: #f5f4f0 !important;
+  border-color: #e2e0d8 !important;
+}
+html.light [class*="bg-slate-950/40"] span {
+  color: #292524 !important;
 }
 
 /* Inner containers and dark boxes */
-html.light .bg-[#05060a], html.light .bg-slate-950, html.light .bg-[#090b11], html.light .bg-[#07080d] {
+html.light .bg-[#05060a], 
+html.light .bg-slate-950, 
+html.light .bg-[#090b11], 
+html.light .bg-[#07080d] {
   background-color: #f5f4f0 !important; /* soft warm gallery gray / stone-100 */
   border-color: #e7e5e4 !important;
 }
@@ -63,15 +155,6 @@ html.light p {
 
 html.light label {
   color: #57534e !important; /* stone-600 */
-}
-
-/* Task and item cards */
-html.light .task-card, 
-html.light [class*="bg-gradient-to-br from-slate-900"] {
-  background-color: #ffffff !important;
-  background-image: none !important;
-  border-color: #e7e5e4 !important;
-  box-shadow: 0 4px 12px rgba(28, 25, 22, 0.02) !important;
 }
 
 /* Dynamic borders */
@@ -124,26 +207,26 @@ html.light option {
   color: #1c1917 !important;
 }
 
-/* Modal overlay */
+/* Modal overlays */
 html.light .fixed.inset-0.bg-slate-950\/80,
 html.light .fixed.inset-0.bg-slate-950\/70 {
   background-color: rgba(28, 25, 22, 0.4) !important;
   backdrop-filter: blur(4px) !important;
 }
 
-/* Slide-out modal */
+/* Slide-out modal details panel */
 html.light .animate-slideLeft {
   background-color: #ffffff !important;
   border-left-color: #d6d3d1 !important;
 }
 
 html.light .animate-slideLeft .bg-slate-950\/40 {
-  background-color: #faf9f6 !important;
+  background-color: #faf9f5 !important;
   border-bottom-color: #e7e5e4 !important;
 }
 
 html.light .bg-slate-900\/40 {
-  background-color: #faf9f6 !important;
+  background-color: #faf9f5 !important;
   border-color: #e7e5e4 !important;
 }
 
@@ -200,6 +283,23 @@ html.light .text-amber-500 {
 html.light .border-amber-500\/30,
 html.light .border-amber-500\/40 {
   border-color: #fcd34d !important;
+}
+
+/* Overdue dates and indicator highlights */
+html.light .bg-rose-950\/55,
+html.light .bg-rose-950\/50,
+html.light .bg-rose-950\/40 {
+  background-color: #ffe4e6 !important; /* rose-100 */
+  color: #be123c !important; /* rose-700 */
+  border-color: #fecdd3 !important; /* rose-200 */
+}
+
+/* Completed/emerald badges */
+html.light .bg-emerald-950\/50,
+html.light .bg-emerald-950\/40 {
+  background-color: #d1fae5 !important; /* emerald-100 */
+  color: #047857 !important; /* emerald-700 */
+  border-color: #a7f3d0 !important; /* emerald-200 */
 }
 
 /* Charts container adjustments */

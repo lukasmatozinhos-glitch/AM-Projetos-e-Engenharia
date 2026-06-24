@@ -71,6 +71,59 @@ export function PlannerBoard({ buckets, tasks, users, theme, toggleTheme }: Plan
   // User profile deletion confirmation state
   const [userToDelete, setUserToDelete] = useState<UserProfile | null>(null);
 
+  // Drag and Drop state
+  const [activeDragBucketId, setActiveDragBucketId] = useState<string | null>(null);
+
+  const handleDragStart = (e: React.DragEvent, taskId: string) => {
+    e.dataTransfer.setData('text/plain', taskId);
+    e.dataTransfer.effectAllowed = 'move';
+  };
+
+  const handleDragOver = (e: React.DragEvent, bucketId: string) => {
+    e.preventDefault();
+    if (activeDragBucketId !== bucketId) {
+      setActiveDragBucketId(bucketId);
+    }
+  };
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+  };
+
+  const handleDrop = async (e: React.DragEvent, targetBucketId: string) => {
+    e.preventDefault();
+    setActiveDragBucketId(null);
+    const taskId = e.dataTransfer.getData('text/plain');
+    if (!taskId) return;
+
+    const task = tasks.find(t => t.id === taskId);
+    if (!task || task.bucketId === targetBucketId) return;
+
+    // Infer status from target bucket name to align the styling nicely
+    const targetBucket = buckets.find(b => b.id === targetBucketId);
+    let updatedStatus = task.status;
+
+    if (targetBucket) {
+      const nameLower = targetBucket.name.toLowerCase();
+      if (nameLower.includes('concluid') || nameLower.includes('concluíd') || nameLower.includes('pronto') || nameLower.includes('feito') || nameLower.includes('finalizad')) {
+        updatedStatus = 'Concluído';
+      } else if (nameLower.includes('andamento') || nameLower.includes('fazendo') || nameLower.includes('revis') || nameLower.includes('process')) {
+        updatedStatus = 'Em Andamento';
+      } else if (nameLower.includes('fazer') || nameLower.includes('inici') || nameLower.includes('backlog')) {
+        updatedStatus = 'Não Iniciado';
+      }
+    }
+
+    try {
+      await updateTask(taskId, { 
+        bucketId: targetBucketId,
+        status: updatedStatus
+      });
+    } catch (err) {
+      console.error('Erro ao mover tarefa:', err);
+    }
+  };
+
   const currentUser = auth.currentUser;
   const currentProfile = users.find(u => u.uid === currentUser?.uid);
 
@@ -402,7 +455,14 @@ export function PlannerBoard({ buckets, tasks, users, theme, toggleTheme }: Plan
               return (
                 <div 
                   key={bucket.id} 
-                  className="flex-col bg-slate-900/55 border border-slate-800/80 rounded-lg p-3 w-[280px] sm:w-[310px] shrink-0 max-h-[80vh] overflow-y-auto flex space-y-3"
+                  onDragOver={(e) => handleDragOver(e, bucket.id)}
+                  onDragLeave={handleDragLeave}
+                  onDrop={(e) => handleDrop(e, bucket.id)}
+                  className={`flex-col rounded-lg p-3 w-[280px] sm:w-[310px] shrink-0 max-h-[80vh] overflow-y-auto flex space-y-3 transition-all duration-200 ${
+                    activeDragBucketId === bucket.id
+                      ? 'bg-amber-950/20 border-amber-500 shadow-[0_0_15px_rgba(245,158,11,0.15)] ring-2 ring-amber-500/20'
+                      : 'bg-slate-900/55 border-slate-800/80'
+                  }`}
                 >
                   {/* Bucket Header */}
                   <div className="flex items-center justify-between border-b border-slate-800 pb-2">
@@ -475,7 +535,10 @@ export function PlannerBoard({ buckets, tasks, users, theme, toggleTheme }: Plan
                         return (
                           <div
                             key={task.id}
-                            className={`group border-l-3 p-3.5 rounded-lg border border-slate-800/90 shadow-sm cursor-pointer hover:border-amber-500/60 transition-all duration-200 text-left flex flex-col space-y-3 relative ${
+                            draggable
+                            onDragStart={(e) => handleDragStart(e, task.id)}
+                            onDragEnd={() => setActiveDragBucketId(null)}
+                            className={`group border-l-3 p-3.5 rounded-lg border border-slate-800/90 shadow-sm cursor-pointer hover:border-amber-500/60 transition-all duration-200 text-left flex flex-col space-y-3 relative select-none ${
                               task.status === 'Concluído'
                                 ? 'border-l-emerald-500 bg-emerald-950/5 opacity-70 hover:opacity-100'
                                 : task.status === 'Em Andamento'
@@ -937,6 +1000,7 @@ export function PlannerBoard({ buckets, tasks, users, theme, toggleTheme }: Plan
                             )}
                             <option value="Coordenador de Projetos" className="bg-[#05060a] text-slate-200">Coordenador de Projetos</option>
                             <option value="Coordenador de Marketing" className="bg-[#05060a] text-slate-200">Coordenador de Marketing</option>
+                            <option value="Consultor de Marketing" className="bg-[#05060a] text-slate-200">Consultor de Marketing</option>
                             <option value="Arquiteto Líder" className="bg-[#05060a] text-slate-200">Arquiteto Líder</option>
                             <option value="Designer de Interiores" className="bg-[#05060a] text-slate-200">Designer de Interiores</option>
                             <option value="Estagiário" className="bg-[#05060a] text-slate-200">Estagiário</option>
@@ -1026,6 +1090,7 @@ export function PlannerBoard({ buckets, tasks, users, theme, toggleTheme }: Plan
                     <option value="Mestre de Obras">Mestre de Obras</option>
                     <option value="Consultor Comercial">Consultor Comercial</option>
                     <option value="Coordenador de Marketing">Coordenador de Marketing</option>
+                    <option value="Consultor de Marketing">Consultor de Marketing</option>
                   </select>
                 </div>
 
