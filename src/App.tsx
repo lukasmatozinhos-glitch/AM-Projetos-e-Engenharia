@@ -5,9 +5,10 @@ import {
   seedDefaultDataIfEmpty, 
   subscribeBuckets, 
   subscribeTasks, 
-  subscribeUsers 
+  subscribeUsers,
+  subscribeChatMessages
 } from './lib/db';
-import { PlannerBucket, PlannerTask, UserProfile } from './types';
+import { PlannerBucket, PlannerTask, UserProfile, ChatMessage } from './types';
 import { LoginScreen } from './components/LoginScreen';
 import { PlannerBoard } from './components/PlannerBoard';
 import { Sparkles, Database, AlertTriangle, RefreshCw, LogOut } from 'lucide-react';
@@ -44,6 +45,7 @@ export default function App() {
   const [buckets, setBuckets] = useState<PlannerBucket[]>([]);
   const [tasks, setTasks] = useState<PlannerTask[]>([]);
   const [users, setUsers] = useState<UserProfile[]>([]);
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
 
   // 1. Auth Listener
   useEffect(() => {
@@ -66,6 +68,7 @@ export default function App() {
     let unsubBuckets: (() => void) | null = null;
     let unsubTasks: (() => void) | null = null;
     let unsubUsers: (() => void) | null = null;
+    let unsubChat: (() => void) | null = null;
 
     async function initializeDatabaseAndListeners() {
       try {
@@ -109,6 +112,11 @@ export default function App() {
           setLoadingData(false); // Done initializing
         }, handleSubscriptionError);
 
+        // Start listening to chat messages
+        unsubChat = subscribeChatMessages((loadedMessages) => {
+          setChatMessages(loadedMessages);
+        }, handleSubscriptionError);
+
       } catch (err: any) {
         console.error("Error setting up database subscriptions:", err);
         setDbError(err?.message || "Erro de inicialização do banco.");
@@ -123,6 +131,7 @@ export default function App() {
       if (unsubBuckets) unsubBuckets();
       if (unsubTasks) unsubTasks();
       if (unsubUsers) unsubUsers();
+      if (unsubChat) unsubChat();
     };
   }, [user, retryTrigger]);
 
@@ -216,5 +225,5 @@ export default function App() {
   }
 
   // Active Planner board dashboard
-  return <PlannerBoard buckets={buckets} tasks={tasks} users={users} theme={theme} toggleTheme={toggleTheme} />;
+  return <PlannerBoard buckets={buckets} tasks={tasks} users={users} chatMessages={chatMessages} theme={theme} toggleTheme={toggleTheme} />;
 }

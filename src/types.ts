@@ -47,3 +47,12 @@ export interface PlannerBucket {
   name: string;
   order: number;
 }
+
+export interface ChatMessage {
+  id: string;
+  userId: string;
+  userName: string;
+  userPhoto?: string;
+  text: string;
+  createdAt: string; // ISO string
+}

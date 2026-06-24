@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { PlannerBucket, PlannerTask, UserProfile, TaskPriority, TaskStatus } from '../types';
+import { PlannerBucket, PlannerTask, UserProfile, TaskPriority, TaskStatus, ChatMessage } from '../types';
 import { auth } from '../lib/firebase';
-import { addBucket, addTask, updateTask, deleteBucket, deleteTask, updateBucket, deleteUserProfile, upsertUserProfile } from '../lib/db';
+import { addBucket, addTask, updateTask, deleteBucket, deleteTask, updateBucket, deleteUserProfile, upsertUserProfile, addChatMessage } from '../lib/db';
 import { TaskDetailsModal } from './TaskDetailsModal';
 import { CompanyLogo } from './CompanyLogo';
 import { compressImage } from '../lib/image';
+import { GlobalChat } from './GlobalChat';
 import { 
   Plus, LogOut, LayoutGrid, BarChart2, Users, Calendar, 
   CheckCircle, Clock, AlertTriangle, AlertCircle, MessageSquare, ChevronRight, 
@@ -20,6 +21,7 @@ interface PlannerBoardProps {
   buckets: PlannerBucket[];
   tasks: PlannerTask[];
   users: UserProfile[];
+  chatMessages: ChatMessage[];
   theme: 'light' | 'dark';
   toggleTheme: () => void;
 }
@@ -37,8 +39,9 @@ const PRESETS_AVATARS_CREATION = [
   'https://api.dicebear.com/7.x/avataaars/svg?seed=Hugo'
 ];
 
-export function PlannerBoard({ buckets, tasks, users, theme, toggleTheme }: PlannerBoardProps) {
-  const [activeTab, setActiveTab] = useState<'board' | 'charts' | 'members'>('board');
+export function PlannerBoard({ buckets, tasks, users, chatMessages, theme, toggleTheme }: PlannerBoardProps) {
+  const [activeTab, setActiveTab] = useState<'board' | 'charts' | 'members' | 'chat'>('board');
+  const [isFloatingChatOpen, setIsFloatingChatOpen] = useState(false);
   const [selectedTask, setSelectedTask] = useState<PlannerTask | null>(null);
   
   // Create bucket state
@@ -324,6 +327,15 @@ export function PlannerBoard({ buckets, tasks, users, theme, toggleTheme }: Plan
             <Users size={13} />
             Membros ({users.length})
           </button>
+          <button
+            onClick={() => setActiveTab('chat')}
+            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
+              activeTab === 'chat' ? 'bg-amber-500 text-[#07080d] shadow-sm shadow-amber-500/10' : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <MessageSquare size={13} />
+            Chat Global
+          </button>
         </div>
 
         {/* User profile actions */}
@@ -390,6 +402,15 @@ export function PlannerBoard({ buckets, tasks, users, theme, toggleTheme }: Plan
         >
           <Users size={12} />
           Membros ({users.length})
+        </button>
+        <button
+          onClick={() => setActiveTab('chat')}
+          className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer ${
+            activeTab === 'chat' ? 'bg-amber-500 text-[#07080d]' : 'text-slate-400'
+          }`}
+        >
+          <MessageSquare size={12} />
+          Chat Global
         </button>
       </div>
 
@@ -1144,6 +1165,13 @@ export function PlannerBoard({ buckets, tasks, users, theme, toggleTheme }: Plan
             </div>
           </div>
         )}
+
+        {/* TAB 4: CHAT GLOBAL */}
+        {activeTab === 'chat' && (
+          <div className="flex-1 flex flex-col p-3 sm:p-4 overflow-hidden h-[calc(100vh-140px)] md:h-[calc(100vh-90px)]">
+            <GlobalChat chatMessages={chatMessages} users={users} theme={theme} />
+          </div>
+        )}
       </main>
 
       {/* Task Details Side Slider/Modal */}
@@ -1261,6 +1289,50 @@ export function PlannerBoard({ buckets, tasks, users, theme, toggleTheme }: Plan
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* FLOATING COLLAPSIBLE CHAT WIDGET (Only when not in full-screen chat tab) */}
+      {activeTab !== 'chat' && (
+        <div className="fixed bottom-6 right-6 z-45 flex flex-col items-end">
+          {/* Slide-up Floating Chat window */}
+          {isFloatingChatOpen && (
+            <div className="w-[320px] sm:w-[400px] h-[520px] bg-[#0e1017] border border-slate-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col mb-3 transition-all duration-300 transform scale-100 origin-bottom-right">
+              {/* Floating Chat Header */}
+              <div className="bg-[#05060a] border-b border-slate-800 px-4 py-2 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <div className="w-2.5 h-2.5 bg-emerald-500 rounded-full animate-pulse"></div>
+                  <span className="text-[10px] font-black uppercase tracking-wider font-mono text-slate-200">
+                    Chat Global Integrado
+                  </span>
+                </div>
+                <button 
+                  onClick={() => setIsFloatingChatOpen(false)}
+                  className="text-rose-400 hover:text-rose-300 text-[10px] font-bold px-1.5 py-0.5 rounded hover:bg-slate-900 border border-slate-800"
+                >
+                  Fechar [X]
+                </button>
+              </div>
+
+              {/* Chat View content */}
+              <div className="flex-1 overflow-hidden h-full">
+                <GlobalChat chatMessages={chatMessages} users={users} theme={theme} />
+              </div>
+            </div>
+          )}
+
+          {/* Floating Toggle Button */}
+          <button
+            onClick={() => setIsFloatingChatOpen(prev => !prev)}
+            className="flex items-center gap-2 px-4 py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-full shadow-2xl transition-all duration-300 transform hover:scale-105 active:scale-95 cursor-pointer font-black text-xs uppercase tracking-wider border border-amber-600 group"
+          >
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-slate-950 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-slate-950"></span>
+            </span>
+            <MessageSquare size={16} className="text-slate-950" />
+            <span>Chat Global</span>
+          </button>
         </div>
       )}
     </div>

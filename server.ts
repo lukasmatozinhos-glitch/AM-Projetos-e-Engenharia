@@ -3,6 +3,7 @@ import path from "path";
 import { createServer as createViteServer } from "vite";
 import { GoogleGenAI, Type } from "@google/genai";
 import dotenv from "dotenv";
+import nodemailer from "nodemailer";
 
 dotenv.config();
 
@@ -111,6 +112,105 @@ Indicadores de contexto: ${kpis || 'Nenhum especificado'}
     } catch (error: any) {
       console.error("Erro ao chamar o Gemini API:", error);
       return res.status(500).json({ error: error.message || "Erro desconhecido ao processar conselho estratégico." });
+    }
+  });
+
+  // API Route for Chat Mentions Email Notification
+  app.post("/api/notify-mention", async (req, res) => {
+    try {
+      const { toEmail, toName, mentionerName, messageText } = req.body;
+      if (!toEmail) {
+        return res.status(400).json({ error: "O e-mail do destinatário é obrigatório." });
+      }
+
+      const smtpHost = process.env.SMTP_HOST;
+      const smtpPort = parseInt(process.env.SMTP_PORT || "587", 10);
+      const smtpUser = process.env.SMTP_USER;
+      const smtpPass = process.env.SMTP_PASS;
+      const smtpFrom = process.env.SMTP_FROM_EMAIL || "no-reply@amprojetos.com";
+
+      const subject = `[AM Planner] Nova menção no chat de ${mentionerName}`;
+      const textBody = `Olá, ${toName || 'Membro da Equipe'}!\n\nVocê foi mencionado por ${mentionerName} no chat global do AM Planner.\n\nMensagem:\n"${messageText}"\n\nAcesse o painel do AM Planner para visualizar e responder.\n\nAtenciosamente,\nEquipe AM Projetos e Engenharia`;
+      
+      const htmlBody = `
+        <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #e7e5e4; border-radius: 12px; background-color: #faf9f5; color: #1c1917;">
+          <div style="border-bottom: 2px solid #ca8a04; padding-bottom: 12px; margin-bottom: 20px;">
+            <h2 style="color: #1c1917; margin: 0; font-size: 22px; font-weight: 600;">AM Projetos & Engenharia</h2>
+            <span style="color: #ca8a04; font-size: 12px; font-weight: bold; letter-spacing: 0.05em; text-transform: uppercase;">AM Planner</span>
+          </div>
+          
+          <p style="color: #1c1917; font-size: 16px; line-height: 1.5; margin-bottom: 16px;">
+            Olá, <strong>${toName || 'Membro da Equipe'}</strong>!
+          </p>
+          
+          <p style="color: #44403c; font-size: 15px; line-height: 1.5; margin-bottom: 24px;">
+            Você foi mencionado(a) por <strong>${mentionerName}</strong> no chat global. Veja o que disseram:
+          </p>
+          
+          <div style="background-color: #ffffff; border-left: 4px solid #ca8a04; padding: 16px; border-radius: 4px; margin-bottom: 24px; box-shadow: 0 2px 4px rgba(28,25,22,0.02); border-top: 1px solid #e7e5e4; border-right: 1px solid #e7e5e4; border-bottom: 1px solid #e7e5e4;">
+            <p style="color: #1c1917; font-style: italic; font-size: 15px; margin: 0; line-height: 1.5;">
+              "${messageText}"
+            </p>
+          </div>
+          
+          <div style="text-align: center; margin-bottom: 30px;">
+            <a href="${process.env.APP_URL || 'https://ais-dev-5d65damm2hivzuat5jokct-611945922459.us-east1.run.app'}" style="background-color: #ca8a04; color: #ffffff; padding: 12px 24px; text-decoration: none; font-weight: 600; border-radius: 6px; font-size: 14px; display: inline-block; box-shadow: 0 4px 6px rgba(202,138,4,0.15);">
+              Abrir o AM Planner
+            </a>
+          </div>
+          
+          <hr style="border: 0; border-top: 1px solid #e7e5e4; margin-bottom: 20px;" />
+          
+          <p style="color: #78716c; font-size: 12px; text-align: center; margin: 0; line-height: 1.4;">
+            Este é um e-mail automático do AM Planner. Por favor, não responda diretamente.<br/>
+            <strong>AM Projetos & Engenharia</strong> • Alta Performance em Construção Civil
+          </p>
+        </div>
+      `;
+
+      if (smtpHost && smtpUser && smtpPass) {
+        const transporter = nodemailer.createTransport({
+          host: smtpHost,
+          port: smtpPort,
+          secure: smtpPort === 465,
+          auth: {
+            user: smtpUser,
+            pass: smtpPass
+          }
+        });
+
+        await transporter.sendMail({
+          from: smtpFrom,
+          to: toEmail,
+          subject,
+          text: textBody,
+          html: htmlBody
+        });
+
+        console.log(`[Email] Enviado com sucesso para ${toEmail} (Mapeado de menção por ${mentionerName})`);
+        return res.json({ success: true, message: `Email enviado para ${toEmail}`, mode: 'real' });
+      } else {
+        console.log("\n========================================================");
+        console.log(`✉️ SIMULAÇÃO DE ENVIO DE EMAIL (SMTP não configurado)`);
+        console.log(`De:       ${smtpFrom}`);
+        console.log(`Para:     ${toEmail} (${toName})`);
+        console.log(`Assunto:  ${subject}`);
+        console.log(`Corpo:`);
+        console.log(`--------------------------------------------------------`);
+        console.log(`Olá, ${toName}!`);
+        console.log(`Você foi mencionado por ${mentionerName} no chat global:`);
+        console.log(`"${messageText}"`);
+        console.log(`========================================================\n`);
+
+        return res.json({ 
+          success: true, 
+          message: `E-mail simulado com sucesso no terminal para ${toEmail}. Para enviar e-mails reais, configure as variáveis SMTP_HOST, SMTP_USER, SMTP_PASS no arquivo .env ou Secrets.`, 
+          mode: 'simulation' 
+        });
+      }
+    } catch (error: any) {
+      console.error("Erro ao enviar e-mail de notificação de menção:", error);
+      return res.status(500).json({ error: error.message || "Erro interno ao processar e-mail de menção." });
     }
   });
 

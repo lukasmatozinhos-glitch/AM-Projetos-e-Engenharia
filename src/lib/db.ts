@@ -12,7 +12,7 @@ import {
   writeBatch
 } from "firebase/firestore";
 import { db, auth } from "./firebase";
-import { PlannerBucket, PlannerTask, UserProfile } from "../types";
+import { PlannerBucket, PlannerTask, UserProfile, ChatMessage } from "../types";
 
 export enum OperationType {
   CREATE = 'create',
@@ -65,6 +65,7 @@ export function handleFirestoreError(error: unknown, operationType: OperationTyp
 const bucketsCol = collection(db, "buckets");
 const tasksCol = collection(db, "tasks");
 const usersCol = collection(db, "users");
+const chatCol = collection(db, "chat");
 
 // Seed default buckets if none exist
 export async function seedDefaultDataIfEmpty() {
@@ -321,4 +322,42 @@ export async function deleteTask(id: string) {
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, `tasks/${id}`);
   }
+}
+
+// Add Chat Message
+export async function addChatMessage(text: string, userId: string, userName: string, userPhoto?: string) {
+  const id = "msg_" + Math.random().toString(36).substring(2, 9);
+  const newMessage: ChatMessage = {
+    id,
+    userId,
+    userName,
+    userPhoto,
+    text,
+    createdAt: new Date().toISOString()
+  };
+  try {
+    await setDoc(doc(db, "chat", id), newMessage);
+    return id;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, `chat/${id}`);
+    throw error;
+  }
+}
+
+// Subscribe to Chat Messages
+export function subscribeChatMessages(onUpdate: (messages: ChatMessage[]) => void, onError?: (error: any) => void) {
+  const q = query(chatCol, orderBy("createdAt", "asc"));
+  return onSnapshot(q, (snapshot) => {
+    const messages: ChatMessage[] = [];
+    snapshot.forEach((doc) => {
+      messages.push(doc.data() as ChatMessage);
+    });
+    onUpdate(messages);
+  }, (error) => {
+    if (onError) {
+      onError(error);
+    } else {
+      handleFirestoreError(error, OperationType.LIST, "chat");
+    }
+  });
 }
