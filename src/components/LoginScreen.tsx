@@ -30,6 +30,25 @@ export function LoginScreen() {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
+  const normalizedEmail = email.trim().toLowerCase();
+  const normalizedDisplayName = displayName.trim().toLowerCase();
+
+  const isAuthorizedForCEO = 
+    (normalizedEmail === 'lukasmatozinhos@gmail.com' || normalizedEmail === 'lukasmatozinhos3@gmail.com') &&
+    (normalizedDisplayName.includes('lucas') || normalizedDisplayName.includes('lukas')) &&
+    normalizedDisplayName.includes('matozinhos');
+
+  // Sync CEO role eligibility
+  React.useEffect(() => {
+    if (isSignUp) {
+      if (isAuthorizedForCEO) {
+        setRole('CEO');
+      } else if (role === 'CEO') {
+        setRole('Designer de Interiores');
+      }
+    }
+  }, [isAuthorizedForCEO, isSignUp]);
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -249,8 +268,11 @@ export function LoginScreen() {
 
               {/* Role Selection */}
               <div>
-                <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">
-                  Sua Função / Cargo
+                <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 flex items-center justify-between">
+                  <span>Sua Função / Cargo</span>
+                  {isAuthorizedForCEO && (
+                    <span className="text-[8px] text-amber-400 font-bold uppercase animate-pulse">Cargo Executivo Liberado</span>
+                  )}
                 </label>
                 <div className="relative">
                   <Briefcase className="absolute left-3 top-2 text-slate-500" size={14} />
@@ -259,7 +281,9 @@ export function LoginScreen() {
                     onChange={(e) => setRole(e.target.value)}
                     className="w-full pl-9 pr-3 py-1.5 text-xs border border-slate-800 rounded bg-[#05060a] text-slate-200 focus:outline-none focus:ring-1 focus:ring-amber-500 transition-all font-semibold"
                   >
-                    <option value="CEO">CEO / Diretor Geral</option>
+                    {isAuthorizedForCEO && (
+                      <option value="CEO">CEO / Diretor Geral</option>
+                    )}
                     <option value="Coordenador de Projetos">Coordenador de Projetos</option>
                     <option value="Arquiteto Líder">Arquiteto Líder</option>
                     <option value="Designer de Interiores">Designer de Interiores</option>

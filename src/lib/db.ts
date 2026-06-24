@@ -176,7 +176,7 @@ export async function seedDefaultDataIfEmpty() {
 }
 
 // Subscribe to buckets
-export function subscribeBuckets(onUpdate: (buckets: PlannerBucket[]) => void) {
+export function subscribeBuckets(onUpdate: (buckets: PlannerBucket[]) => void, onError?: (error: any) => void) {
   const q = query(bucketsCol, orderBy("order", "asc"));
   return onSnapshot(q, (snapshot) => {
     const buckets: PlannerBucket[] = [];
@@ -185,12 +185,16 @@ export function subscribeBuckets(onUpdate: (buckets: PlannerBucket[]) => void) {
     });
     onUpdate(buckets);
   }, (error) => {
-    handleFirestoreError(error, OperationType.LIST, "buckets");
+    if (onError) {
+      onError(error);
+    } else {
+      handleFirestoreError(error, OperationType.LIST, "buckets");
+    }
   });
 }
 
 // Subscribe to tasks
-export function subscribeTasks(onUpdate: (tasks: PlannerTask[]) => void) {
+export function subscribeTasks(onUpdate: (tasks: PlannerTask[]) => void, onError?: (error: any) => void) {
   const q = query(tasksCol, orderBy("order", "asc"));
   return onSnapshot(q, (snapshot) => {
     const tasks: PlannerTask[] = [];
@@ -199,12 +203,16 @@ export function subscribeTasks(onUpdate: (tasks: PlannerTask[]) => void) {
     });
     onUpdate(tasks);
   }, (error) => {
-    handleFirestoreError(error, OperationType.LIST, "tasks");
+    if (onError) {
+      onError(error);
+    } else {
+      handleFirestoreError(error, OperationType.LIST, "tasks");
+    }
   });
 }
 
 // Subscribe to all user profiles
-export function subscribeUsers(onUpdate: (users: UserProfile[]) => void) {
+export function subscribeUsers(onUpdate: (users: UserProfile[]) => void, onError?: (error: any) => void) {
   return onSnapshot(usersCol, (snapshot) => {
     const users: UserProfile[] = [];
     snapshot.forEach((doc) => {
@@ -219,7 +227,11 @@ export function subscribeUsers(onUpdate: (users: UserProfile[]) => void) {
 
     onUpdate(filteredUsers);
   }, (error) => {
-    handleFirestoreError(error, OperationType.LIST, "users");
+    if (onError) {
+      onError(error);
+    } else {
+      handleFirestoreError(error, OperationType.LIST, "users");
+    }
   });
 }
 

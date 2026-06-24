@@ -901,9 +901,42 @@ export function PlannerBoard({ buckets, tasks, users }: PlannerBoardProps) {
                             </span>
                           )}
                         </h4>
-                        <p className="text-[10px] text-slate-400 font-semibold truncate leading-normal uppercase tracking-wider mt-1">
-                          {member.role || 'Membro do Time'}
-                        </p>
+                        <div className="relative inline-block mt-0.5 max-w-full">
+                          <select
+                            value={member.role || 'Membro do Time'}
+                            onChange={async (e) => {
+                              const newRole = e.target.value;
+                              try {
+                                await upsertUserProfile({
+                                  ...member,
+                                  role: newRole
+                                });
+                              } catch (err) {
+                                console.error("Erro ao alterar cargo:", err);
+                              }
+                            }}
+                            className="appearance-none bg-[#05060a] hover:bg-slate-950 text-[10px] text-amber-500 hover:text-amber-400 font-bold uppercase tracking-wider px-2 py-0.5 pr-6 rounded border border-slate-800/80 cursor-pointer focus:outline-none focus:ring-1 focus:ring-amber-500 transition-all truncate max-w-full"
+                            title="Clique para alterar o cargo"
+                          >
+                            {/* Only allow CEO option if this member has Lucas's name and email */}
+                            {((member.email?.toLowerCase() === 'lukasmatozinhos@gmail.com' || member.email?.toLowerCase() === 'lukasmatozinhos3@gmail.com') &&
+                              (member.displayName?.toLowerCase().includes('lucas') || member.displayName?.toLowerCase().includes('lukas')) &&
+                              member.displayName?.toLowerCase().includes('matozinhos')) && (
+                              <option value="CEO" className="bg-[#05060a] text-slate-200">CEO / Diretor Geral</option>
+                            )}
+                            <option value="Coordenador de Projetos" className="bg-[#05060a] text-slate-200">Coordenador de Projetos</option>
+                            <option value="Arquiteto Líder" className="bg-[#05060a] text-slate-200">Arquiteto Líder</option>
+                            <option value="Designer de Interiores" className="bg-[#05060a] text-slate-200">Designer de Interiores</option>
+                            <option value="Estagiário" className="bg-[#05060a] text-slate-200">Estagiário</option>
+                            <option value="Financeiro" className="bg-[#05060a] text-slate-200">Financeiro</option>
+                            <option value="Membro do Time" className="bg-[#05060a] text-slate-200">Membro do Time</option>
+                          </select>
+                          <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-1.5 text-slate-500">
+                            <svg className="h-3 w-3 fill-current" viewBox="0 0 20 20">
+                              <path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" />
+                            </svg>
+                          </div>
+                        </div>
                         <p className="text-[9px] text-slate-500 font-mono truncate">
                           {member.email}
                         </p>
