@@ -361,3 +361,14 @@ export function subscribeChatMessages(onUpdate: (messages: ChatMessage[]) => voi
     }
   });
 }
+
+// Delete Chat Message
+export async function deleteChatMessage(id: string) {
+  try {
+    await deleteDoc(doc(db, "chat", id));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, `chat/${id}`);
+    throw error;
+  }
+}
+

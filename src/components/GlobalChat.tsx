@@ -1,8 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { ChatMessage, UserProfile } from '../types';
 import { auth } from '../lib/firebase';
-import { addChatMessage } from '../lib/db';
-import { Send, AtSign, Users, Mail, Bell, MessageSquare, AlertCircle, Sparkles } from 'lucide-react';
+import { addChatMessage, deleteChatMessage } from '../lib/db';
+import { Send, AtSign, Users, Mail, Bell, MessageSquare, AlertCircle, Sparkles, Trash2 } from 'lucide-react';
 
 interface GlobalChatProps {
   chatMessages: ChatMessage[];
@@ -13,6 +13,8 @@ interface GlobalChatProps {
 export function GlobalChat({ chatMessages, users, theme }: GlobalChatProps) {
   const [messageText, setMessageText] = useState('');
   const [sending, setSending] = useState(false);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+
   
   // Suggestion states
   const [showSuggestions, setShowSuggestions] = useState(false);
@@ -25,6 +27,9 @@ export function GlobalChat({ chatMessages, users, theme }: GlobalChatProps) {
 
   const currentUser = auth.currentUser;
   const currentProfile = users.find(u => u.uid === currentUser?.uid);
+  const isCEO = currentProfile?.role === 'CEO' || 
+                 currentUser?.email === 'lukasmatozinhos@gmail.com' || 
+                 currentUser?.email === 'lukasmatozinhos3@gmail.com';
 
   // Scroll to bottom on load or new messages
   useEffect(() => {
@@ -175,6 +180,15 @@ export function GlobalChat({ chatMessages, users, theme }: GlobalChatProps) {
     }
   };
 
+  const handleDeleteMessage = async (id: string) => {
+    try {
+      await deleteChatMessage(id);
+      setConfirmDeleteId(null);
+    } catch (err) {
+      console.error('Erro ao deletar mensagem:', err);
+    }
+  };
+
   const formatTime = (isoString: string) => {
     try {
       const date = new Date(isoString);
@@ -286,32 +300,68 @@ export function GlobalChat({ chatMessages, users, theme }: GlobalChatProps) {
                       <span className="text-slate-500 font-mono">{formatTime(msg.createdAt)}</span>
                     </div>
 
-                    {/* Speech Bubble */}
-                    <div 
-                      className={`px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed break-words shadow-sm border ${
-                        isMe 
-                          ? 'bg-amber-500 text-[#07080d] font-semibold border-amber-600 rounded-tr-none' 
-                          : 'bg-slate-900 text-slate-200 border-slate-800/80 rounded-tl-none'
-                      }`}
-                    >
-                      {/* Stylize Mentions */}
-                      {msg.text.split(/(\s+)/).map((part, pIdx) => {
-                        if (part.startsWith('@')) {
-                          return (
-                            <span 
-                              key={pIdx} 
-                              className={`font-black rounded px-1 text-[11px] uppercase tracking-wide border ${
-                                isMe 
-                                  ? 'bg-slate-950/20 text-slate-950 border-slate-950/10' 
-                                  : 'bg-amber-500/15 text-amber-400 border-amber-500/30'
-                              }`}
+                    {/* Speech Bubble and Actions */}
+                    <div className={`flex items-center gap-2 group/msg ${isMe ? 'flex-row-reverse' : 'flex-row'}`}>
+                      <div 
+                        className={`px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed break-words shadow-sm border ${
+                          isMe 
+                            ? 'bg-amber-500 text-[#07080d] font-semibold border-amber-600 rounded-tr-none' 
+                            : 'bg-slate-900 text-slate-200 border-slate-800/80 rounded-tl-none'
+                        }`}
+                      >
+                        {/* Stylize Mentions */}
+                        {msg.text.split(/(\s+)/).map((part, pIdx) => {
+                          if (part.startsWith('@')) {
+                            return (
+                              <span 
+                                key={pIdx} 
+                                className={`font-black rounded px-1 text-[11px] uppercase tracking-wide border ${
+                                  isMe 
+                                    ? 'bg-slate-950/20 text-slate-950 border-slate-950/10' 
+                                    : 'bg-amber-500/15 text-amber-400 border-amber-500/30'
+                                }`}
+                              >
+                                {part}
+                              </span>
+                            );
+                          }
+                          return part;
+                        })}
+                      </div>
+
+                      {/* CEO Delete Action */}
+                      {isCEO && (
+                        <div className="opacity-0 group-hover/msg:opacity-100 focus-within:opacity-100 transition-opacity duration-200 shrink-0">
+                          {confirmDeleteId === msg.id ? (
+                            <div className="flex items-center gap-1 bg-[#05060a]/95 border border-rose-500/30 rounded-lg p-1 text-[8px] font-black uppercase tracking-wider text-rose-400">
+                              <span>Excluir?</span>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteMessage(msg.id)}
+                                className="px-1 py-0.5 bg-rose-600 text-white rounded hover:bg-rose-500 transition-colors font-black cursor-pointer"
+                              >
+                                Sim
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteId(null)}
+                                className="px-1 py-0.5 bg-slate-800 text-slate-300 rounded hover:bg-slate-700 transition-colors font-black cursor-pointer"
+                              >
+                                Não
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteId(msg.id)}
+                              className="w-6 h-6 flex items-center justify-center rounded bg-slate-900 border border-slate-800 text-slate-500 hover:text-rose-500 hover:border-rose-500/30 transition-all cursor-pointer shadow-sm"
+                              title="Excluir mensagem (Apenas CEO)"
                             >
-                              {part}
-                            </span>
-                          );
-                        }
-                        return part;
-                      })}
+                              <Trash2 size={11} />
+                            </button>
+                          )}
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
