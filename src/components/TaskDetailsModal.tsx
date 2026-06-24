@@ -16,12 +16,17 @@ interface TaskDetailsModalProps {
 }
 
 const PREDEFINED_LABELS = [
+  { name: 'Projeto Arquitetura', color: 'bg-violet-500/20 text-violet-300 border-violet-500/30' },
   { name: 'Design', color: 'bg-amber-500/20 text-amber-300 border-amber-500/30' },
   { name: 'Engenharia', color: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' },
   { name: 'Marketing', color: 'bg-amber-500/20 text-amber-300 border-amber-500/30' },
   { name: 'Financeiro', color: 'bg-rose-500/20 text-rose-300 border-rose-500/30' },
   { name: 'Obras', color: 'bg-violet-500/20 text-violet-300 border-violet-500/30' },
   { name: 'Planejamento', color: 'bg-sky-500/20 text-sky-300 border-sky-500/30' },
+  { name: 'Comercial', color: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30' },
+  { name: 'TI / Tecnologia', color: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/30' },
+  { name: 'Suporte', color: 'bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-500/30' },
+  { name: 'Administrativo', color: 'bg-slate-500/20 text-slate-300 border-slate-500/30' },
 ];
 
 export function TaskDetailsModal({ task, buckets, users, onClose, onUpdate, onDelete }: TaskDetailsModalProps) {

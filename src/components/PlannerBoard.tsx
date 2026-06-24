@@ -554,10 +554,14 @@ export function PlannerBoard({ buckets, tasks, users, theme, toggleTheme }: Plan
                                   <span 
                                     key={l} 
                                     className={`text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded border ${
-                                      l === 'Design' ? 'bg-amber-950/50 text-amber-400 border-amber-900/30' :
+                                      l === 'Design' || l === 'Marketing' ? 'bg-amber-950/50 text-amber-400 border-amber-900/30' :
                                       l === 'Engenharia' ? 'bg-emerald-950/50 text-emerald-400 border-emerald-900/30' :
-                                      l === 'Marketing' ? 'bg-amber-950/50 text-amber-400 border-amber-900/30' :
                                       l === 'Financeiro' ? 'bg-rose-950/50 text-rose-400 border-rose-900/30' :
+                                      l === 'Projeto Arquitetura' || l === 'Obras' ? 'bg-violet-950/50 text-violet-400 border-violet-900/30' :
+                                      l === 'Planejamento' ? 'bg-sky-950/50 text-sky-400 border-sky-900/30' :
+                                      l === 'Comercial' ? 'bg-cyan-950/50 text-cyan-400 border-cyan-900/30' :
+                                      l === 'TI / Tecnologia' ? 'bg-indigo-950/50 text-indigo-400 border-indigo-900/30' :
+                                      l === 'Suporte' ? 'bg-fuchsia-950/50 text-fuchsia-400 border-fuchsia-900/30' :
                                       'bg-slate-950 text-slate-400 border-slate-850'
                                     }`}
                                   >

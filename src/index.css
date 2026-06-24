@@ -112,6 +112,36 @@ html.light [class*="text-[8px]"][class*="bg-rose-950"] {
   color: #9f1239 !important; /* rose-800 */
   border-color: #fca5a5 !important; /* rose-300 */
 }
+html.light [class*="text-[8px]"][class*="bg-violet-950/50"],
+html.light [class*="text-[8px]"][class*="bg-violet-950"] {
+  background-color: #f5f3ff !important; /* violet-50 */
+  color: #5b21b6 !important; /* violet-800 */
+  border-color: #ddd6fe !important; /* violet-200 */
+}
+html.light [class*="text-[8px]"][class*="bg-sky-950/50"],
+html.light [class*="text-[8px]"][class*="bg-sky-950"] {
+  background-color: #f0f9ff !important; /* sky-50 */
+  color: #075985 !important; /* sky-800 */
+  border-color: #bae6fd !important; /* sky-200 */
+}
+html.light [class*="text-[8px]"][class*="bg-fuchsia-950/50"],
+html.light [class*="text-[8px]"][class*="bg-fuchsia-950"] {
+  background-color: #fdf4ff !important; /* fuchsia-50 */
+  color: #86198f !important; /* fuchsia-800 */
+  border-color: #f5d0fe !important; /* fuchsia-200 */
+}
+html.light [class*="text-[8px]"][class*="bg-indigo-950/50"],
+html.light [class*="text-[8px]"][class*="bg-indigo-950"] {
+  background-color: #eef2ff !important; /* indigo-50 */
+  color: #3730a3 !important; /* indigo-800 */
+  border-color: #c7d2fe !important; /* indigo-200 */
+}
+html.light [class*="text-[8px]"][class*="bg-cyan-950/50"],
+html.light [class*="text-[8px]"][class*="bg-cyan-950"] {
+  background-color: #ecfeff !important; /* cyan-50 */
+  color: #155e75 !important; /* cyan-800 */
+  border-color: #a5f3fc !important; /* cyan-200 */
+}
 html.light [class*="text-[8px]"][class*="bg-slate-950"] {
   background-color: #f5f4f0 !important; /* warm stone */
   color: #57534e !important;
