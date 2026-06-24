@@ -61,6 +61,45 @@ export default function App() {
     return () => unsubscribe();
   }, []);
 
+  // 1.5. Ensure User Profile exists in Firestore and has correct role
+  useEffect(() => {
+    if (!user || users.length === 0) return;
+
+    const currentProfile = users.find(u => u.uid === user.uid);
+    const isLucas = user.email?.toLowerCase() === 'lukasmatozinhos3@gmail.com' || user.email?.toLowerCase() === 'lukasmatozinhos@gmail.com';
+
+    if (!currentProfile) {
+      const finalDisplayName = isLucas ? "Lucas Matozinhos Santos" : (user.displayName || user.email?.split('@')[0] || "Membro");
+      const finalRole = isLucas ? "CEO" : "Designer de Interiores";
+      
+      const newProfile: UserProfile = {
+        uid: user.uid,
+        email: user.email || '',
+        displayName: finalDisplayName,
+        photoURL: user.photoURL || `https://api.dicebear.com/7.x/avataaars/svg?seed=${finalDisplayName}`,
+        role: finalRole,
+        createdAt: new Date().toISOString()
+      };
+
+      import('./lib/db').then(({ upsertUserProfile }) => {
+        upsertUserProfile(newProfile).catch(err => {
+          console.error("Auto upsert user profile failed:", err);
+        });
+      });
+    } else if (isLucas && currentProfile.role !== 'CEO') {
+      const updatedProfile = {
+        ...currentProfile,
+        displayName: "Lucas Matozinhos Santos",
+        role: "CEO"
+      };
+      import('./lib/db').then(({ upsertUserProfile }) => {
+        upsertUserProfile(updatedProfile).catch(err => {
+          console.error("Auto update Lucas role to CEO failed:", err);
+        });
+      });
+    }
+  }, [user, users]);
+
   // 2. Real-time Database Listener & Seeder
   useEffect(() => {
     if (!user) return;

@@ -265,7 +265,18 @@ export function GlobalChat({ chatMessages, users, theme }: GlobalChatProps) {
           </div>
         ) : (
           chatMessages.map((msg, index) => {
-            const isMe = msg.userId === currentUser?.uid;
+            const senderProfile = users.find(u => u.uid === msg.userId);
+            
+            const isLucas = msg.userId === 'lucas-ceo' || 
+                            senderProfile?.email?.toLowerCase() === 'lukasmatozinhos@gmail.com' || 
+                            senderProfile?.email?.toLowerCase() === 'lukasmatozinhos3@gmail.com' || 
+                            msg.userName?.toLowerCase() === 'lucas matozinhos santos' ||
+                            msg.userName?.toLowerCase() === 'lucas matozinhos';
+            
+            const isMe = msg.userId === currentUser?.uid || (isLucas && (currentUser?.email === 'lukasmatozinhos3@gmail.com' || currentUser?.email === 'lukasmatozinhos@gmail.com'));
+            
+            const displayName = isLucas ? "Lucas Matozinhos Santos" : (senderProfile?.displayName || msg.userName);
+            const displayRole = isLucas ? "CEO" : (senderProfile?.role || 'Membro');
             
             // Check if previous message has same date to group or show date headers
             const prevMsg = index > 0 ? chatMessages[index - 1] : null;
@@ -295,7 +306,7 @@ export function GlobalChat({ chatMessages, users, theme }: GlobalChatProps) {
                   <div className="flex flex-col space-y-1">
                     {/* Header: Name and Time */}
                     <div className={`flex items-center gap-1.5 text-[10px] ${isMe ? 'justify-end' : 'justify-start'}`}>
-                      <span className="font-bold text-slate-300">{msg.userName}</span>
+                      <span className="font-bold text-slate-300">{displayName} - {displayRole}</span>
                       <span className="text-slate-500">•</span>
                       <span className="text-slate-500 font-mono">{formatTime(msg.createdAt)}</span>
                     </div>
