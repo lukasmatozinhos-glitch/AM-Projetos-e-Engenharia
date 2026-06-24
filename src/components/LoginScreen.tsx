@@ -285,6 +285,7 @@ export function LoginScreen() {
                       <option value="CEO">CEO / Diretor Geral</option>
                     )}
                     <option value="Coordenador de Projetos">Coordenador de Projetos</option>
+                    <option value="Coordenador de Marketing">Coordenador de Marketing</option>
                     <option value="Arquiteto Líder">Arquiteto Líder</option>
                     <option value="Designer de Interiores">Designer de Interiores</option>
                     <option value="Engenheiro Civil">Engenheiro Civil</option>

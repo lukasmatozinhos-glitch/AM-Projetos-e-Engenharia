@@ -925,6 +925,7 @@ export function PlannerBoard({ buckets, tasks, users }: PlannerBoardProps) {
                               <option value="CEO" className="bg-[#05060a] text-slate-200">CEO / Diretor Geral</option>
                             )}
                             <option value="Coordenador de Projetos" className="bg-[#05060a] text-slate-200">Coordenador de Projetos</option>
+                            <option value="Coordenador de Marketing" className="bg-[#05060a] text-slate-200">Coordenador de Marketing</option>
                             <option value="Arquiteto Líder" className="bg-[#05060a] text-slate-200">Arquiteto Líder</option>
                             <option value="Designer de Interiores" className="bg-[#05060a] text-slate-200">Designer de Interiores</option>
                             <option value="Estagiário" className="bg-[#05060a] text-slate-200">Estagiário</option>
@@ -1013,6 +1014,7 @@ export function PlannerBoard({ buckets, tasks, users }: PlannerBoardProps) {
                     <option value="Estagiário de Design">Estagiário de Design</option>
                     <option value="Mestre de Obras">Mestre de Obras</option>
                     <option value="Consultor Comercial">Consultor Comercial</option>
+                    <option value="Coordenador de Marketing">Coordenador de Marketing</option>
                   </select>
                 </div>
 
